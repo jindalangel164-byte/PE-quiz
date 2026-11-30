@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Quiz Generator</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+  --green: #173f35;
+  --green2: #285849;
+  --sage: #a9c0a7;
+  --cream: #f6f1e5;
+  --gold: #c6a66b;
+  --text: #20372f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+}
+
+header {
+  background: var(--green);
+  color: var(--cream);
+  padding: 22px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.logo span { color: var(--gold); }
+
+.header-tag {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--sage);
+}
+
+.hero {
+  text-align: center;
+  padding: 55px 20px 30px;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 5vw, 48px);
+  color: var(--green);
+  margin: 10px 0;
+}
+
+.hero p {
+  color: #61766a;
+  max-width: 600px;
+  margin: 12px auto;
+  line-height: 1.7;
+}
+
+.badge {
+  display: inline-block;
+  padding: 8px 15px;
+  background: #e3e9dc;
+  color: var(--green2);
+  border-radius: 50px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 20px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 25px;
+  align-items: start;
+}
+
+.card {
+  background: #fff9ee;
+  border: 1px solid #e5dcc8;
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 8px 25px rgba(23,63,53,0.06);
+}
+
+.card h2 {
+  font-family: 'Playfair Display', serif;
+  color: var(--green);
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin: 18px 0 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d6d9c9;
+  border-radius: 10px;
+  background: #f7f5eb;
+  color: var(--text);
+  font-family: inherit;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--green2);
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.generate {
+  width: 100%;
+  margin-top: 25px;
+  background: var(--green);
+  color: var(--cream);
+}
+
+.generate:hover {
+  background: var(--green2);
+  transform: translateY(-1px);
+}
+
+.result-card {
+  min-height: 440px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 75px 20px;
+  color: #75877a;
+}
+
+.empty-icon {
+  font-size: 45px;
+  margin-bottom: 15px;
+}
+
+.question {
+  background: #f5f2e7;
+  padding: 20px;
+  border-radius: 14px;
+  margin: 20px 0;
+  border-left: 4px solid var(--sage);
+}
+
+.question h3 {
+  margin-top: 0;
+  font-size: 17px;
+}
+
+.options {
+  display: grid;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.option {
+  padding: 12px;
+  border: 1px solid #d9ddcf;
+  background: #fffaf0;
+  border-radius: 9px;
+  text-align: left;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.option:hover {
+  border-color: var(--green2);
+  background: #e9efe4;
+}
+
+.option.correct {
+  background: #dcebd9;
+  border-color: #628b69;
+}
+
+.option.wrong {
+  background: #f1dfd4;
+  border-color: #b17b68;
+}
+
+.explanation {
+  display: none;
+  background: #e6ecdf;
+  padding: 13px;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.show-answer {
+  background: var(--gold);
+  color: #253c31;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.progress {
+  height: 6px;
+  background: #e2e6d9;
+  border-radius: 10px;
+  margin: 15px 0 25px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--green2);
+  width: 0%;
+  transition: 0.3s;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 20px;
+  color: #718174;
+  font-size: 13px;
+}
+
+@media(max-width: 750px) {
+  .layout { grid-template-columns: 1fr; }
+  header { padding: 18px 5%; }
+  .header-tag { display: none; }
+  .hero { padding-top: 35px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Quiz<span>Craft</span></div>
+  <div class="header-tag">AI-POWERED LEARNING</div>
+</header>
+
+<section class="hero">
+  <div class="badge">SMART QUIZ GENERATION</div>
+  <h1>Learn. Test. Improve.</h1>
+  <p>Create practice quizzes based on your subject, topic and difficulty.
+     Learn through interactive questions and explanations.</p>
+</section>
+
+<main>
+<div class="layout">
+
+  <section class="card">
+    <h2>Create Your Quiz</h2>
+
+    <label for="subject">Subject</label>
+    <input id="subject" type="text" placeholder="e.g. Computer Science">
+
+    <label for="topic">Topic</label>
+    <input id="topic" type="text" placeholder="e.g. Data Structures">
+
+    <label for="difficulty">Difficulty Level</label>
+    <select id="difficulty">
+      <option value="Easy">Easy</option>
+      <option value="Medium">Medium</option>
+      <option value="Hard">Hard</option>
+    </select>
+
+    <label for="count">Number of Questions</label>
+    <select id="count">
+      <option value="5">5 Questions</option>
+      <option value="10">10 Questions</option>
+      <option value="15">15 Questions</option>
+    </select>
+
+    <button class="generate" onclick="generateQuiz()">Generate Quiz →</button>
+  </section>
+
+  <section class="card result-card" id="quizArea">
+    <div class="empty-state">
+      <div class="empty-icon">✦</div>
+      <h2>Your quiz will appear here</h2>
+      <p>Enter your topic and click Generate Quiz to begin.</p>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  AI-Based Quiz Generation System · Prompt Engineering Project
+</footer>
+
+<script>
+const questionBank = {
+  "computer fundamentals": [
+    ["What is the brain of a computer?", ["CPU","Monitor","Keyboard","Mouse"], 0, "The CPU processes instructions and controls computer operations."],
+    ["Which device is used to input text?", ["Printer","Keyboard","Monitor","Speaker"], 1, "A keyboard is an input device used to enter text."],
+    ["Which of these is an output device?", ["Mouse","Scanner","Monitor","Keyboard"], 2, "A monitor displays information produced by the computer."],
+    ["What does RAM stand for?", ["Read Access Memory","Random Access Memory","Run All Memory","Rapid Action Module"], 1, "RAM stands for Random Access Memory."],
+    ["Which is an example of an operating system?", ["Windows","Google","HTML","CPU"], 0, "Windows is an operating system."],
+    ["Which number system does a computer use?", ["Decimal","Binary","Roman","Octal only"], 1, "Computers represent data using binary digits, 0 and 1."],
+    ["Which is used for permanent storage?", ["RAM","Cache","Hard Drive","Register"], 2, "A hard drive stores data even when the computer is turned off."],
+    ["What is the full form of USB?", ["Universal Serial Bus","United System Board","Universal System Base","Unique Storage Box"], 0, "USB means Universal Serial Bus."],
+    ["Which is computer software?", ["Keyboard","Operating System","Monitor","Mouse"], 1, "An operating system is software that manages computer resources."],
+    ["Which unit is commonly used to measure file size?", ["Meter","Kilogram","Byte","Liter"], 2, "Digital file sizes are commonly measured in bytes and their multiples."]
+  ],
+  "data structures": [
+    ["Which data structure follows LIFO?", ["Queue","Stack","Tree","Graph"], 1, "A stack follows Last In, First Out (LIFO)."],
+    ["Which data structure follows FIFO?", ["Stack","Tree","Queue","Graph"], 2, "A queue follows First In, First Out (FIFO)."],
+    ["Which structure stores elements sequentially?", ["Array","Tree","Graph","Network"], 0, "An array stores elements in indexed positions."],
+    ["Which is the top element in a stack called?", ["Front","Rear","Root","Top"], 3, "The top is the end where stack insertion and deletion occur."],
+    ["What is a linked list made of?", ["Only arrays","Nodes","Tables only","Files"], 1, "A linked list consists of nodes connected through links."],
+    ["Which structure is hierarchical?", ["Stack","Queue","Tree","Array"], 2, "A tree represents data in a parent-child hierarchy."],
+    ["What is the starting node of a tree called?", ["Leaf","Root","Edge","Branch"], 1, "The root is the first or top node of a tree."],
+    ["Which traversal visits left, root, then right?", ["Preorder","Postorder","Level order","Inorder"], 3, "Inorder traversal visits left subtree, root, and right subtree."],
+    ["Which data structure is useful for BFS?", ["Stack","Queue","Array only","Heap"], 1, "Breadth-First Search commonly uses a queue."],
+    ["Which data structure is used in DFS?", ["Queue","Stack","Priority queue only","Hash table"], 1, "Depth-First Search can use a stack or recursion."]
+  ],
+  "networking": [
+    ["What does HTTP stand for?", ["HyperText Transfer Protocol","High Transfer Text Program","Host Transfer Protocol","Hyperlink Transmission Process"], 0, "HTTP is HyperText Transfer Protocol."],
+    ["Which device connects different networks?", ["Keyboard","Router","Printer","Scanner"], 1, "A router forwards data between networks."],
+    ["What does IP stand for?", ["Internet Protocol","Internal Program","Input Process","Information Port"], 0, "IP stands for Internet Protocol."],
+    ["Which protocol is used to send email?", ["FTP","SMTP","HTTP","DNS"], 1, "SMTP is commonly used to send email."],
+    ["What does DNS translate?", ["Names into IP addresses","Files into folders","Text into images","Passwords into codes"], 0, "DNS translates domain names into IP addresses."],
+    ["Which is a web browser?", ["Linux","Chrome","Python","SQL"], 1, "Chrome is a web browser used to access websites."],
+    ["What is the purpose of FTP?", ["Transfer files","Create websites","Send SMS","Edit images"], 0, "FTP is a protocol for transferring files."],
+    ["Which protocol provides reliable data delivery?", ["UDP","TCP","IP only","ARP"], 1, "TCP provides reliable, ordered data delivery."],
+    ["What is a LAN?", ["Large Access Network","Local Area Network","Linked Application Node","Long Area Network"], 1, "LAN means Local Area Network."],
+    ["What does a server do?", ["Provides services or resources","Only prints documents","Only stores keyboards","Displays nothing"], 0, "A server provides resources or services to client devices."]
+  ]
+};
+
+function getQuestions(subject, topic) {
+  const t = topic.toLowerCase();
+  if (t.includes("computer") || t.includes("fundamental")) return questionBank["computer fundamentals"];
+  if (t.includes("data structure") || t.includes("tree") || t.includes("stack") || t.includes("queue") || t.includes("graph")) return questionBank["data structures"];
+  if (t.includes("network") || t.includes("http") || t.includes("dns") || t.includes("ftp")) return questionBank["networking"];
+
+  // Fallback demo questions for topics not included in the sample bank
+  return [
+    [`Which of the following best describes ${topic}?`, [`A concept related to ${topic}`, "A computer peripheral", "A programming error", "An unrelated topic"], 0, `The first option is a topic-related placeholder. Add verified questions for ${topic} to the question bank.`],
+    [`Why is ${topic} important to study?`, ["It helps understand the subject", "It replaces all learning", "It is always unrelated", "It has no applications"], 0, `Understanding ${topic} helps build knowledge of the subject. This is a demo question.`],
+    [`Which approach is best when learning ${topic}?`, ["Practice and review", "Avoid examples", "Skip fundamentals", "Memorize without understanding"], 0, `Practice and review are useful learning strategies. This is a demo question.`],
+    [`What should students do to improve in ${topic}?`, ["Study concepts and practice", "Avoid feedback", "Ignore mistakes", "Stop revising"], 0, `Studying concepts and practicing can help improve understanding. This is a demo question.`],
+    [`Which is a useful way to check understanding of ${topic}?`, ["Solve questions", "Avoid exercises", "Skip revision", "Ignore concepts"], 0, `Solving questions helps check understanding. This is a demo question.`]
+  ];
+}
+
+let quiz = [];
+let answered = 0;
+let score = 0;
+
+function generateQuiz() {
+  const subject = document.getElementById("subject").value.trim();
+  const topic = document.getElementById("topic").value.trim();
+  const difficulty = document.getElementById("difficulty").value;
+  const count = Number(document.getElementById("count").value);
+
+  if (!subject || !topic) {
+    alert("Please enter both Subject and Topic.");
+    return;
+  }
+
+  const pool = getQuestions(subject, topic);
+  quiz = [];
+
+  for (let i = 0; i < count; i++) {
+    quiz.push(pool[i % pool.length]);
+  }
+
+  answered = 0;
+  score = 0;
+
+  renderQuiz(subject, topic, difficulty);
+}
+
+function renderQuiz(subject, topic, difficulty) {
+  const area = document.getElementById("quizArea");
+
+  let html = `
+    <h2>${escapeHTML(topic)} Quiz</h2>
+    <p>${escapeHTML(subject)} · ${difficulty} · ${quiz.length} questions</p>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+  `;
+
+  quiz.forEach((q, index) => {
+    html += `
+      <div class="question" id="q${index}">
+        <h3>Q${index + 1}. ${escapeHTML(q[0])}</h3>
+        <div class="options">
+          ${q[1].map((option, optIndex) =>
+            `<button class="option" onclick="checkAnswer(${index},${optIndex},this)">
+              ${String.fromCharCode(65 + optIndex)}. ${escapeHTML(option)}
+            </button>`
+          ).join("")}
+        </div>
+        <div class="explanation" id="exp${index}">
+          <strong>Correct answer:</strong> ${escapeHTML(q[1][q[2]])}<br>
+          <strong>Explanation:</strong> ${escapeHTML(q[3])}
+        </div>
+      </div>
+    `;
+  });
+
+  html += `
+    <div id="scoreBox" style="display:none; text-align:center; padding:20px;">
+      <h2>Quiz Completed!</h2>
+      <h3 id="scoreText"></h3>
+      <button class="generate" onclick="generateQuiz()">Try Again</button>
+    </div>
+  `;
+
+  area.innerHTML = html;
+}
+
+function checkAnswer(questionIndex, selectedIndex, button) {
+  const question = quiz[questionIndex];
+  const container = document.getElementById("q" + questionIndex);
+  const buttons = container.querySelectorAll(".option");
+
+  if (container.dataset.answered) return;
+  container.dataset.answered = "true";
+
+  buttons.forEach(b => b.disabled = true);
+
+  if (selectedIndex === question[2]) {
+    button.classList.add("correct");
+    score++;
+  } else {
+    button.classList.add("wrong");
+    buttons[question[2]].classList.add("correct");
+  }
+
+  document.getElementById("exp" + questionIndex).style.display = "block";
+  answered++;
+
+  document.getElementById("progressBar").style.width =
+    (answered / quiz.length * 100) + "%";
+
+  if (answered === quiz.length) {
+    const scoreBox = document.getElementById("scoreBox");
+    scoreBox.style.display = "block";
+    document.getElementById("scoreText").textContent =
+      `Your score: ${score} / ${quiz.length}`;
+  }
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, function(m) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[m];
+  });
+}
+</script>
+
+</body>
+</html>
